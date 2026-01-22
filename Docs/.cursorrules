@@ -1,0 +1,52 @@
+# Cursor Rules - Sistema de Gestión
+
+These rules are designed to guide the AI assistant in generating high-quality, maintainable code for the "Sistema de Gestión" project.
+
+## 1. Project Context & Tech Stack
+- **Framework**: Astro (Hybrid Rendering)
+- **Language**: TypeScript (Strict Mode)
+- **Styling**: Tailwind CSS (Utility-first)
+- **State Management**: Nanostores (Framework-agnostic)
+- **Database**: Supabase (PostgreSQL)
+- **Runtime**: Node.js (Dev), Cloudflare Pages (Prod)
+
+## 2. Code Style & Standards
+- **Functional Functional**: Prefer functional programming patterns. Avoid classes unless necessary for stateful complex logic (rare in Astro).
+- **Type Safety**:
+  - NO `any`. Use `unknown` if necessary and narrow types.
+  - Define interfaces for all props and data structures.
+  - Use Zod for validation (especially API inputs).
+- **Naming Conventions**:
+  - Components: `PascalCase.astro` / `PascalCase.tsx`
+  - Functions/Variables: `camelCase`
+  - Files: `kebab-case` (e.g., `user-profile.ts`)
+  - Modules: Group by domain (e.g., `modules/pedidos/`)
+
+## 3. Architecture Rules
+- **Modular Design**:
+  - Keep business logic inside `src/modules/{domain}/`.
+  - Avoid putting heavy logic inside `.astro` files. Extract to `services/` or `modules/`.
+- **Imports**:
+  - Use absolute aliases if configured (e.g., `@/components/...`).
+  - Avoid circular dependencies.
+- **State**:
+  - Use Nanostores for global state (User session, Cart).
+  - Keep local state minimal (React `useState` / Preact `useState`).
+
+## 4. Specific Patterns
+
+### Astro Components
+- Use `---` frontmatter for server-side logic (runs at build time or request time).
+- Use client directives (`client:load`, `client:visible`) sparingly. Only for interactive islands.
+
+### Admin/Dashboard
+- The Admin area uses a "Secret Token" URL strategy (`/admin-[token]`).
+- Always check authentication in middleware or layouts for protected routes.
+
+### Tailwind
+- Use `clsx` or `tailwind-merge` for conditional classes.
+- Avoid `@apply` in CSS files; prefer utility classes in HTML.
+
+## 5. Deployment
+- This project deploys to **Cloudflare Pages**.
+- Ensure all API endpoints are compatible with Edge Runtime (no `fs` module, etc.).

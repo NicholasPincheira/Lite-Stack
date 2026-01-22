@@ -1,0 +1,28 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { LoginForm } from '../../modules/auth/LoginForm';
+import { InteractiveBackground } from '../../components/InteractiveBackground';
+
+export const prerender = false;
+
+const { admin_slug } = Astro.params;
+
+// Obtener token secreto de las variables de entorno
+// Intentamos obtenerlo de import.meta.env (Build time) o Astro.locals.runtime.env (Cloudflare Runtime)
+const runtimeEnv = Astro.locals.runtime?.env as any;
+const SECRET_TOKEN = import.meta.env.ADMIN_ACCESS_TOKEN || runtimeEnv?.ADMIN_ACCESS_TOKEN;
+
+// Validación simple: el slug debe coincidir con "admin-{TOKEN}"
+const isValid = SECRET_TOKEN && admin_slug === `admin-${SECRET_TOKEN}`;
+
+if (!isValid) {
+  return Astro.redirect('/404');
+}
+---
+
+<Layout title="Acceso Administrativo">
+	<InteractiveBackground client:load />
+	<div class="flex min-h-screen items-center justify-center p-4">
+		<LoginForm client:load />
+	</div>
+</Layout>
